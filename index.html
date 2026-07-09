@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Melody To-Do & Task Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #ffe3ec;
+            background-image: 
+                radial-gradient(#ffb3c6 10%, transparent 10%),
+                radial-gradient(#ffb3c6 10%, transparent 10%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .todo-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(255, 131, 162, 0.2);
+            width: 100%;
+            max-width: 550px;
+            border: 4px solid #ffb3c6;
+        }
+
+        .header-zone {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #ff5c8a;
+            font-size: 26px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            color: #ff85a2;
+            font-size: 14px;
+        }
+
+        .input-form {
+            background: #fff0f3;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px dashed #ffb3c6;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 2px solid #ffe3ec;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #ff85a2;
+            box-shadow: 0 0 5px rgba(255, 133, 162, 0.3);
+        }
+
+        .input-subject { flex: 1.5; }
+        .input-task { flex: 2; }
+        .input-date { flex: 1.2; }
+        .select-status { flex: 1.2; color: #4a5568; }
+
+        button.add-btn {
+            background: #ff758f;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            width: 100%;
+            margin-top: 5px;
+            padding: 10px;
+        }
+
+        button.add-btn:hover {
+            background: #ff4d6d;
+        }
+
+        .task-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 2px solid #ffe3ec;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.status-todo {
+            border-left: 6px solid #ffb3c6;
+        }
+
+        .task-item.status-pending {
+            border-left: 6px solid #ffb703;
+            background: #fffbf2;
+        }
+
+        .task-item.completed {
+            background: #f8f9fa;
+            border-left-color: #cbd5e0;
+            opacity: 0.6;
+        }
+
+        .checkbox-round {
+            width: 22px;
+            height: 22px;
+            background-color: white;
+            border-radius: 50%;
+            border: 2px solid #ffb3c6;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checkbox-round:checked {
+            background-color: #ff758f;
+            border-color: #ff758f;
+        }
+
+        .checkbox-round:checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .task-content {
+            flex: 1;
+            margin-left: 15px;
+            margin-right: 10px;
+        }
+
+        .subject-badge {
+            font-size: 11px;
+            background: #ffccd5;
+            color: #ff4d6d;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 3px;
+        }
+
+        .task-item.status-pending .subject-badge {
+            background: #ffe8cc;
+            color: #d97706;
+        }
+
+        .task-text {
+            font-size: 15px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .task-date {
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 2px;
+        }
+
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #cbd5e0;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .edit-btn {
+            color: #ff758f;
+            background: #fff0f3;
+        }
+        .edit-btn:hover { background: #ffccd5; }
+
+        .delete-btn {
+            color: #e53e3e;
+            background: #fff5f5;
+        }
+        .delete-btn:hover { background: #fed7d7; }
+    </style>
+</head>
+<body>
+
+<div class="todo-container">
+    <div class="header-zone">
+        <h2>🐰 My Melody Task Planner 🎀</h2>
+        <p class="subtitle">บันทึกงานและวิชาเรียนพร้อมเสียงเมโลดี้สุดน่ารัก</p>
+    </div>
+
+    <div class="input-form">
+        <div class="input-row">
+            <input type="text" id="subjectInput" class="input-subject" placeholder="ชื่อวิชา (เช่น เลข, อังกฤษ)">
+            <input type="text" id="taskInput" class="input-task" placeholder="งานที่ต้องทำ...">
+        </div>
+        <div class="input-row">
+            <input type="date" id="dateInput" class="input-date">
+            <select id="statusSelect" class="select-status">
+                <option value="todo">🎯 ต้องทำ</option>
+                <option value="pending">⚠️ งานค้าง</option>
+            </select>
+        </div>
+        <button class="add-btn" id="addBtn">เพิ่มรายการงาน ✨</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+</div>
+
+<script>
+    const subjectInput = document.getElementById('subjectInput');
+    const taskInput = document.getElementById('taskInput');
+    const dateInput = document.getElementById('dateInput');
+    const statusSelect = document.getElementById('statusSelect');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+
+    // โหลดข้อมูลจาก LocalStorage เมื่อเปิดหน้าเว็บ
+    let tasks = JSON.parse(localStorage.getItem('myMelodyTasks')) || [];
+
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.value = today;
+
+    // ระบบสร้างเสียงเมโลดี้แก้วใสแบบฉบับ Sanrio
+    function playMelody() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; 
+        const duration = 0.1;
+
+        notes.forEach((freq, index) => {
+            const startTime = audioCtx.currentTime + (index * 0.06); 
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine'; 
+            oscillator.frequency.setValueAtTime(freq, startTime);
+
+            gainNode.gain.setValueAtTime(0.15, startTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start(startTime);
+            oscillator.stop(startTime + duration);
+        });
+    }
+
+    // ฟังก์ชันเซฟข้อมูลลง LocalStorage
+    function saveToLocalStorage() {
+        localStorage.setItem('myMelodyTasks', JSON.stringify(tasks));
+    }
+
+    // ฟังก์ชันวาดรายการงานขึ้นบนหน้าจอ
+    function renderTasks() {
+        taskList.innerHTML = '';
+        
+        tasks.forEach((task, index) => {
+            const li = document.createElement('li');
+            li.className = task.isCompleted ? 'task-item completed' : `task-item status-${task.status}`;
+
+            let formattedDate = 'ไม่มีกำหนดส่ง';
+            if (task.date) {
+                const d = new Date(task.date);
+                formattedDate = `ส่งภายใน: ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+            }
+
+            li.innerHTML = `
+                <input type="checkbox" class="checkbox-round" ${task.isCompleted ? 'checked' : ''}>
+                <div class="task-content">
+                    <span class="subject-badge">${task.subject}</span>
+                    <div class="task-text">${task.text}</div>
+                    <div class="task-date">📅 ${formattedDate}</div>
+                </div>
+                <div class="action-btns">
+                    <button class="edit-btn" onclick="editTask(${index})">แก้ไข</button>
+                    <button class="delete-btn" onclick="deleteTask(${index})">ลบ</button>
+                </div>
+            `;
+
+            // บันทึกสถานะการติ๊กเลือก
+            const checkbox = li.querySelector('.checkbox-round');
+            checkbox.addEventListener('change', function() {
+                tasks[index].isCompleted = this.checked;
+                if (this.checked) {
+                    playMelody();
+                }
+                saveToLocalStorage();
+                renderTasks();
+            });
+
+            taskList.appendChild(li);
+        });
+    }
+
+    // ฟังก์ชันเพิ่มงานใหม่
+    function addTask() {
+        const subjectText = subjectInput.value.trim() || 'ทั่วไป';
+        const taskText = taskInput.value.trim();
+        const dueDate = dateInput.value;
+        const status = statusSelect.value;
+
+        if (taskText === '') {
+            alert('🐰 อย่าลืมกรอกชื่องานก่อนนะจ๊ะ!');
+            return;
+        }
+
+        const newTask = {
+            subject: subjectText,
+            text: taskText,
+            date: dueDate,
+            status: status,
+            isCompleted: false
+        };
+
+        tasks.push(newTask);
+        saveToLocalStorage();
+        renderTasks();
+
+        // ล้างค่าฟอร์ม
+        taskInput.value = '';
+        subjectInput.value = '';
+        dateInput.value = today;
+        statusSelect.value = 'todo';
+    }
+
+    // ฟังก์ชันลบงาน
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        saveToLocalStorage();
+        renderTasks();
+    }
+
+    // ฟังก์ชันแก้ไขงาน
+    function editTask(index) {
+        const task = tasks[index];
+        subjectInput.value = task.subject;
+        taskInput.value = task.text;
+        dateInput.value = task.date;
+        statusSelect.value = task.status;
+
+        // ลบงานเก่าออก เพื่อรอผู้ใช้กดยืนยันเพิ่มใหม่หลังแก้ไข
+        tasks.splice(index, 1);
+        saveToLocalStorage();
+        renderTasks();
+        taskInput.focus();
+    }
+
+    // ผูกอีเวนต์เข้ากับปุ่มเพิ่มงาน
+    addBtn.addEventListener('click', addTask);
+    
+    // รองรับการกดปุ่ม Enter ในช่องข้อความเพื่อกดเพิ่มงานได้ทันที
+    taskInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addTask();
+    });
+
+    // รันหน้าเว็บครั้งแรกเพื่อดึงงานเก่ามาแสดงผล
+    renderTasks();
+</script>
+
+</body>
+</html>
